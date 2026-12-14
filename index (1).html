@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farm – Real-time farm monitoring for the UAE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g9:#0B2618;--g8:#123D28;--g7:#185C3A;--g6:#21704A;--g5:#2F8F5B;--g3:#9FD8B5;--g1:#E6F4EC;--sand:#F6E7C8;--ink:#13261B;--mut:#5B6B62;--line:#D5DDD8;--bg:#F4F6F4;--red:#C0392B;--amber:#B7791F}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0}
+.hidden{display:none!important}
+
+/* ---------- LANDING ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:36px;padding:18px 6vw;transition:.3s}
+.nav:not(.solid){background:linear-gradient(rgba(9,36,22,.6),rgba(9,36,22,0))}
+.nav.solid{background:rgba(11,38,24,.88);backdrop-filter:blur(12px);padding:12px 6vw;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;color:#fff;letter-spacing:.3px}
+.nav .links{display:flex;gap:28px;margin-left:auto}
+.nav .links a{color:#DDEFE4;font-weight:500;font-size:15px}
+.nav .links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:40px;font-weight:700;font-size:15px;transition:.25s}
+.btn-light{background:#fff;color:var(--g8)}
+.btn-light:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.btn-ghost{color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-green{background:var(--g6);color:#fff}
+.btn-green:hover{background:var(--g7);transform:translateY(-2px)}
+
+.hero{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,#FCE9C8 0%,#F6B26B 70%,#E9A35A 100%);display:flex;align-items:center}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,36,22,.94) 0%,rgba(9,36,22,.78) 40%,rgba(9,36,22,.05) 72%)}
+.hero .copy{position:relative;z-index:2;padding:0 6vw;max-width:1000px;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:10px;background:rgba(159,216,181,.15);border:1px solid rgba(159,216,181,.45);color:var(--g3);padding:8px 16px;border-radius:30px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.pill i{width:8px;height:8px;border-radius:50%;background:#5DE87E;box-shadow:0 0 0 0 rgba(93,232,126,.7);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(93,232,126,0)}100%{box-shadow:0 0 0 0 rgba(93,232,126,0)}}
+.hero h1{font-size:clamp(46px,7vw,96px);line-height:1.02;font-weight:800;letter-spacing:-2.5px;margin:22px 0 22px}
+.hero h1 span{background:linear-gradient(90deg,#9FD8B5,#F6E7C8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(18px,1.6vw,22px);color:#DDEFE4;line-height:1.55;max-width:600px}
+.hero .ctas{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap}
+.livecard{position:absolute;z-index:3;right:6vw;bottom:12vh;width:330px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:22px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.25);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.livecard .t{font-size:13px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+.livecard .t b{color:var(--g6)}
+.lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.lc-grid div{background:var(--g1);border-radius:14px;padding:12px}
+.lc-grid small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.lc-grid strong{font-size:24px;font-weight:800;color:var(--g8)}
+.lc-grid em{font-style:normal;font-size:12px;color:var(--mut);margin-left:3px}
+.scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;color:#fff;opacity:.8;font-size:12px;letter-spacing:3px;text-align:center}
+.scroll:after{content:'';display:block;width:2px;height:34px;margin:10px auto 0;background:linear-gradient(#fff,transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.sway{animation:sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{50%{transform:rotate(2.5deg)}}
+.sun{animation:glow 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glow{50%{transform:scale(1.06)}}
+.drift{animation:drift 40s linear infinite}
+@keyframes drift{to{transform:translateX(-200px)}}
+
+section.blk{padding:120px 6vw}
+.kicker{font-size:13px;letter-spacing:4px;font-weight:800;color:var(--g6);text-transform:uppercase}
+.h2{font-size:clamp(34px,4.2vw,58px);font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin-top:12px}
+.sub{font-size:19px;color:var(--mut);line-height:1.6;max-width:640px;margin-top:16px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+.problems{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:56px}
+.pcard{background:#fff;border-radius:26px;padding:34px;border:1px solid var(--line);position:relative;overflow:hidden}
+.pcard .big{font-size:64px;font-weight:800;letter-spacing:-2px;color:var(--g8)}
+.pcard h3{font-size:22px;margin:8px 0 10px}
+.pcard p{color:var(--mut);line-height:1.6}
+.pcard .ic{position:absolute;right:24px;top:24px;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
+
+.flow{background:linear-gradient(160deg,#0F2E1F,#1B5B3C);color:#fff}
+.flow .sub{color:#CDEBD8}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:60px;position:relative}
+.steps:before{content:'';position:absolute;top:44px;left:8%;right:8%;height:3px;background:repeating-linear-gradient(90deg,rgba(159,216,181,.6) 0 10px,transparent 10px 22px);animation:dashmove 1.2s linear infinite}
+@keyframes dashmove{to{background-position:22px 0}}
+.step{position:relative;text-align:center}
+.step .dot{width:90px;height:90px;border-radius:28px;margin:0 auto;background:rgba(255,255,255,.08);border:1.5px solid rgba(159,216,181,.5);display:flex;align-items:center;justify-content:center;font-size:40px;backdrop-filter:blur(6px)}
+.step h4{font-size:20px;margin:22px 0 8px}
+.step p{color:#CDEBD8;line-height:1.55;font-size:15px}
+
+.sensors{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:56px}
+.scard{background:#fff;border-radius:22px;padding:26px 20px;border:1px solid var(--line);transition:.3s}
+.scard:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(20,60,40,.12)}
+.scard .em{font-size:34px}
+.scard h4{margin:14px 0 4px;font-size:17px}
+.scard .val{font-size:36px;font-weight:800;color:var(--g6)}
+.scard .val small{font-size:15px;color:var(--mut);font-weight:600}
+.scard p{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.45}
+
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.rcard{border-radius:26px;padding:34px;color:#fff}
+.rcard h3{font-size:26px;margin:14px 0 12px}
+.rcard li{list-style:none;padding:7px 0;color:rgba(255,255,255,.9)}
+.rcard li:before{content:'✓';margin-right:10px;color:var(--g3);font-weight:800}
+
+.cta{margin:0 6vw 100px;border-radius:36px;padding:80px 6vw;background:linear-gradient(120deg,#123D28,#2F8F5B);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;position:relative;overflow:hidden}
+.cta:after{content:'';position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07)}
+footer{padding:36px 6vw;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+
+/* ---------- APP ---------- */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.auth-art{position:relative;overflow:hidden;background:linear-gradient(160deg,#123D28,#21704A);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-art h2{font-size:48px;font-weight:800;letter-spacing:-1.5px;line-height:1.08}
+.auth-art p{color:#CDEBD8;font-size:18px;line-height:1.6;margin-top:14px;max-width:460px}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:40px}
+.auth-card{width:100%;max-width:470px}
+.auth-card h1{font-size:34px;font-weight:800;letter-spacing:-1px}
+.auth-card .s{color:var(--mut);margin:8px 0 28px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid #B9C4BE;border-radius:10px;background:#fff;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--g6);box-shadow:0 0 0 4px rgba(33,112,74,.12)}
+input.bad{border-color:var(--red);background:#FFF6F5}
+.err{color:var(--red);font-size:12.5px;margin-top:5px;min-height:0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.f{margin-bottom:16px}
+.banner{border-radius:12px;padding:13px 16px;font-size:14.5px;margin-bottom:18px;line-height:1.45}
+.b-err{background:#FDECEA;border:1px solid #E6A39B;color:#8E2A1F}
+.b-ok{background:#E6F4EC;border:1px solid #9FD8B5;color:#185C3A}
+.b-warn{background:#FFF4D6;border:1px solid #E8C766;color:#6B4E00}
+.b-info{background:#EAF1F8;border:1px solid #A9C3DD;color:#24496E}
+.submit{width:100%;justify-content:center;padding:14px;border-radius:12px;margin-top:6px}
+.alt{margin-top:18px;text-align:center;color:var(--mut);font-size:14px}
+.alt a{color:var(--g6);font-weight:700}
+
+.topbar{background:var(--g6);color:#fff;height:64px;display:flex;align-items:center;padding:0 28px;gap:36px;position:sticky;top:0;z-index:20}
+.topbar .brand{font-size:18px}
+.tabs{display:flex;gap:4px;height:100%}
+.tabs a{display:flex;align-items:center;padding:0 16px;color:#DDEFE4;font-weight:600;font-size:14.5px;border-bottom:3px solid transparent}
+.tabs a.on{color:#fff;border-bottom-color:var(--g3)}
+.who{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:14px}
+.badge{background:var(--g3);color:#123;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800}
+.logout{border:1px solid var(--g3);color:#fff;background:transparent;padding:6px 14px;border-radius:8px;font-size:13px}
+.page{max-width:1200px;margin:0 auto;padding:34px 28px 60px}
+.page h1{font-size:30px;font-weight:800;letter-spacing:-.6px}
+.page .s{color:var(--mut);margin:6px 0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.stat .n{font-size:38px;font-weight:800;color:var(--g6)}
+.stat .l{font-size:13.5px;color:var(--mut);margin-top:2px}
+.ptitle{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;background:#EEF3EF;padding:11px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #E6ECE8}
+.tag{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-g{background:#E6F4EC;color:#185C3A}.t-y{background:#FFF4D6;color:#6B4E00}.t-n{background:#EEF1EF;color:#5B6B62}
+.two{display:grid;grid-template-columns:420px 1fr;gap:22px;align-items:start}
+.row{display:flex;gap:18px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap}
+.row .f{width:280px;margin:0}
+.readings{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.rd .t{font-size:13px;color:var(--mut);font-weight:600}
+.rd .v{font-size:34px;font-weight:800;margin:10px 0 4px}
+.rd .v small{font-size:15px;font-weight:600;color:var(--mut)}
+.rd .ts{font-size:12px;color:#7A867F}
+.rd.na .v{color:#A0AAA4}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.mini{padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--g1);color:var(--g7)}
+.mini:hover{background:#D3ECDD}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:980px){
+  .problems,.roles{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.steps:before{display:none}
+  .sensors{grid-template-columns:1fr 1fr}.livecard{display:none}.nav .links{display:none}
+  .auth-wrap{grid-template-columns:1fr}.auth-art{display:none}.two{grid-template-columns:1fr}
+  .readings{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr}
+  .tabs a{padding:0 8px;font-size:13px}.who span.nm{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<div id="v-home">
+  <nav class="nav" id="nav">
+    <a class="brand" href="#home"><svg width="38" height="38" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#9FD8B5"/><path d="M50,82 C50,60 50,45 50,30" stroke="#123D28" stroke-width="7" stroke-linecap="round"/><path d="M50,55 C30,52 22,38 24,24 C40,24 50,36 50,55 Z" fill="#21704A"/><path d="M50,48 C68,46 78,32 76,18 C60,18 50,30 50,48 Z" fill="#2F8F5B"/></svg>SMART FARM</a>
+    <div class="links"><a href="#problem">Challenge</a><a href="#how">How it works</a><a href="#sensors">Sensors</a><a href="#roles">Who it's for</a></div>
+    <a class="btn btn-ghost" href="#login" style="padding:10px 20px">Log in</a>
+    <a class="btn btn-light" href="#register" style="padding:10px 20px">Get started</a>
+  </nav>
+
+  <header class="hero">
+    <svg class="scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+      <circle class="sun" cx="1420" cy="330" r="190" fill="#FFF2C9" opacity=".35"/>
+      <circle class="sun" cx="1420" cy="330" r="128" fill="#FFF2C9"/>
+      <g class="drift" opacity=".75"><ellipse cx="1150" cy="190" rx="120" ry="26" fill="#fff"/><ellipse cx="1700" cy="250" rx="90" ry="20" fill="#fff"/><ellipse cx="2050" cy="170" rx="110" ry="22" fill="#fff"/></g>
+      <path d="M-200,720 C200,630 500,680 800,650 C1100,620 1500,700 2200,640 L2200,1200 L-200,1200 Z" fill="#F1D39C"/>
+      <g id="ghs"></g>
+      <path d="M-200,810 C300,740 700,830 1100,770 C1500,710 1800,810 2200,760 L2200,1200 L-200,1200 Z" fill="#E7BE78"/>
+      <g id="palms"></g>
+      <path d="M-200,940 C400,870 900,960 1300,900 C1700,850 2000,920 2200,910 L2200,1200 L-200,1200 Z" fill="#D9A45C"/>
+    </svg>
+    <div class="shade"></div>
+    <div class="copy">
+      <span class="pill"><i></i>Live monitoring for UAE farms</span>
+      <h1>Know your farm<br><span>before you walk it.</span></h1>
+      <p class="lead">Smart Farm brings soil moisture, temperature, humidity, light and irrigation-water quality from every growing area into one dashboard – with clear warnings when data goes stale.</p>
+      <div class="ctas"><a class="btn btn-light" href="#register">Create a free account →</a><a class="btn btn-ghost" href="#how">See how it works</a></div>
+    </div>
+    <div class="livecard">
+      <div class="t">Greenhouse A · Al Ain <b>● Live</b></div>
+      <div class="lc-grid">
+        <div><small>Soil moisture</small><strong id="lc1">42</strong><em>%</em></div>
+        <div><small>Temperature</small><strong id="lc2">31</strong><em>°C</em></div>
+        <div><small>Humidity</small><strong id="lc3">58</strong><em>% RH</em></div>
+        <div><small>Water TDS</small><strong id="lc4">450</strong><em>ppm</em></div>
+      </div>
+    </div>
+    <div class="scroll">SCROLL</div>
+  </header>
+
+  <section class="blk" id="problem">
+    <div class="reveal"><div class="kicker">The challenge</div><div class="h2">Farming in the UAE is hard.<br>Guessing makes it harder.</div>
+    <p class="sub">Extreme heat, scarce groundwater and salty soil leave no room for missed changes between field visits.</p></div>
+    <div class="problems">
+      <div class="pcard reveal"><div class="ic" style="background:#FDE7D9">🌡️</div><div class="big">48°C</div><h3>Extreme heat</h3><p>Summer temperatures push crops and irrigation to their limits.</p></div>
+      <div class="pcard reveal" style="transition-delay:.12s"><div class="ic" style="background:#E3F0FA">💧</div><div class="big">↓</div><h3>Scarce groundwater</h3><p>Farms rely on groundwater that is used faster than it is replaced.</p></div>
+      <div class="pcard reveal" style="transition-delay:.24s"><div class="ic" style="background:#F2ECDD">🌴</div><div class="big">−50%</div><h3>Soil salinity</h3><p>Salinity can halve the yield of even salt-tolerant date palms.</p></div>
+    </div>
+  </section>
+
+  <section class="blk flow" id="how">
+    <div class="reveal"><div class="kicker" style="color:#9FD8B5">How it works</div><div class="h2">From the soil to your screen</div>
+    <p class="sub">Every reading is linked to one device in one growing area, so you always know exactly where it came from.</p></div>
+    <div class="steps">
+      <div class="step reveal"><div class="dot">🌱</div><h4>Sense</h4><p>Sensors in each growing area measure soil and air conditions.</p></div>
+      <div class="step reveal" style="transition-delay:.12s"><div class="dot">📡</div><h4>Send</h4><p>An ESP32 board sends readings over Wi-Fi to the cloud.</p></div>
+      <div class="step reveal" style="transition-delay:.24s"><div class="dot">🗄️</div><h4>Store</h4><p>Readings are stored securely with units and timestamps.</p></div>
+      <div class="step reveal" style="transition-delay:.36s"><div class="dot">📊</div><h4>See</h4><p>Your dashboard shows live values – and warns when data is stale.</p></div>
+    </div>
+  </section>
+
+  <section class="blk" id="sensors">
+    <div class="reveal"><div class="kicker">What we measure</div><div class="h2">Five readings. Every area.</div></div>
+    <div class="sensors">
+      <div class="scard reveal"><div class="em">💧</div><h4>Soil moisture</h4><div class="val">42<small> %</small></div><p>Know when the root zone needs water.</p></div>
+      <div class="scard reveal" style="transition-delay:.08s"><div class="em">🌡️</div><h4>Temperature</h4><div class="val">31<small> °C</small></div><p>Track heat stress through the day.</p></div>
+      <div class="scard reveal" style="transition-delay:.16s"><div class="em">☁️</div><h4>Humidity</h4><div class="val">58<small> % RH</small></div><p>Spot conditions that favour disease.</p></div>
+      <div class="scard reveal" style="transition-delay:.24s"><div class="em">☀️</div><h4>Light</h4><div class="val">12.5k<small> lux</small></div><p>Measure the light your crops receive.</p></div>
+      <div class="scard reveal" style="transition-delay:.32s"><div class="em">🧪</div><h4>Water TDS</h4><div class="val">450<small> ppm</small></div><p>Watch dissolved solids in irrigation water.</p></div>
+    </div>
+  </section>
+
+  <section class="blk" id="roles" style="padding-top:0">
+    <div class="reveal"><div class="kicker">Who it's for</div><div class="h2">One platform, the right view for everyone</div></div>
+    <div class="roles">
+      <div class="rcard reveal" style="background:linear-gradient(150deg,#21704A,#2F8F5B)"><div style="font-size:36px">🌾</div><h3>Farmers</h3><ul><li>Register farms and growing areas</li><li>See live readings per area</li><li>Clear stale-data warnings</li></ul></div>
+      <div class="rcard reveal" style="background:linear-gradient(150deg,#123D28,#185C3A);transition-delay:.12s"><div style="font-size:36px">🛠️</div><h3>Administrators</h3><ul><li>Register and link devices</li><li>Overview of all farms</li><li>Manage users and services</li></ul></div>
+      <div class="rcard reveal" style="background:linear-gradient(150deg,#2B4C3C,#3C6B52);transition-delay:.24s"><div style="font-size:36px">🔧</div><h3>Technicians</h3><ul><li>View assigned tasks</li><li>Record progress</li><li>Coming in Capstone II</li></ul></div>
+    </div>
+  </section>
+
+  <div class="cta reveal"><div><div class="h2" style="color:#fff;margin:0">Ready to see your farm clearly?</div><p class="sub" style="color:#DDEFE4">Create an account in under a minute.</p></div>
+    <div style="display:flex;gap:14px"><a class="btn btn-light" href="#register">Get started →</a><a class="btn btn-ghost" href="#login">Log in</a></div></div>
+  <footer><span>© 2026 Smart Farm · CIS4913 Capstone Project I · Higher Colleges of Technology</span><span>Built with Supabase</span></footer>
+</div>
+
+<!-- ================= AUTH ================= -->
+<div id="v-auth" class="hidden">
+  <div class="auth-wrap">
+    <div class="auth-art">
+      <a class="brand" href="#home"><svg width="38" height="38" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#9FD8B5"/><path d="M50,82 C50,60 50,45 50,30" stroke="#123D28" stroke-width="7" stroke-linecap="round"/><path d="M50,55 C30,52 22,38 24,24 C40,24 50,36 50,55 Z" fill="#21704A"/><path d="M50,48 C68,46 78,32 76,18 C60,18 50,30 50,48 Z" fill="#2F8F5B"/></svg>SMART FARM</a>
+      <div><h2>Every growing area,<br>one clear dashboard.</h2><p>Monitor soil moisture, temperature, humidity, light and irrigation-water TDS – wherever you are.</p></div>
+      <div style="display:flex;gap:12px;color:#9FD8B5;font-size:14px">🔒 Secure, role-based access</div>
+    </div>
+    <div class="auth-form"><div class="auth-card" id="authCard"></div></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="v-app" class="hidden">
+  <div class="topbar">
+    <a class="brand" href="#home"><svg width="32" height="32" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#9FD8B5"/><path d="M50,82 C50,60 50,45 50,30" stroke="#123D28" stroke-width="7" stroke-linecap="round"/><path d="M50,55 C30,52 22,38 24,24 C40,24 50,36 50,55 Z" fill="#21704A"/><path d="M50,48 C68,46 78,32 76,18 C60,18 50,30 50,48 Z" fill="#2F8F5B"/></svg>SMART FARM</a>
+    <div class="tabs" id="tabs"></div>
+    <div class="who"><span class="nm" id="whoName"></span><span class="badge" id="whoRole"></span><button class="logout" id="logoutBtn">Log out</button></div>
+  </div>
+  <div class="page" id="page"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const SUPABASE_URL = 'https://hxxyqvrwiutttgtzmbao.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mVGRA_hpqiF3YP6290m6Xg_Tf08n2jk';
+const FRESH_MIN = 15;
+const TYPES = [['Soil moisture','%'],['Temperature','°C'],['Humidity','% RH'],['Light intensity','lux'],['Irrigation-water TDS','ppm']];
+
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me = null; // {id,email,name,role}
+let refreshTimer = null;
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function fmtTime(ts){ return new Date(ts).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function ago(ts){ const m=Math.round((Date.now()-new Date(ts))/60000); if(m<1)return 'just now'; if(m<60)return m+' min ago'; const h=Math.round(m/60); if(h<48)return h+' h ago'; return Math.round(h/24)+' days ago'; }
+
+/* ============ LANDING EFFECTS ============ */
+(function landing(){
+  const gh = $('#ghs'); let g='';
+  [[930,600,230],[1170,590,230],[1410,600,230],[1650,595,230]].forEach(([x,y,w],i)=>{
+    const h=130; let ribs=''; for(let k=0;k<7;k++) ribs+=`<line x1="${k*w/6}" y1="${h}" x2="${k*w/6}" y2="${k>0&&k<6?h*.25:h*.55}" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>`;
+    let crops=''; for(let k=0;k<5;k++) crops+=`<ellipse cx="${28+k*42}" cy="${h-18}" rx="16" ry="12" fill="#3E9B5F"/>`;
+    g+=`<g transform="translate(${x},${y})"><path d="M0,${h} L0,${h*.55} Q${w/2},${-h*.25} ${w},${h*.55} L${w},${h} Z" fill="#CFEBDD" stroke="#7FB89A" stroke-width="4"/><path d="M10,${h*.6} Q${w/2},${-h*.1} ${w*.45},${h*.2}" stroke="#fff" stroke-width="10" stroke-opacity=".5" fill="none" stroke-linecap="round"/>${ribs}${crops}</g>`;
+  }); gh.innerHTML=g;
+  const palm=(x,y,s)=>{ let fr=''; [[-70,120],[-40,135],[-10,140],[20,135],[50,125],[80,110],[-100,100],[110,95]].forEach(([a,l])=>{fr+=`<path d="M0,0 Q${l*.5},-40 ${l},10" transform="rotate(${a})" fill="none" stroke="#2F7D4A" stroke-width="16" stroke-linecap="round"/><path d="M0,0 Q${l*.5},-40 ${l},10" transform="rotate(${a})" fill="none" stroke="#4FA36A" stroke-width="6" stroke-linecap="round"/>`;});
+    return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-16,0 C-10,-120 -6,-200 0,-265 C6,-200 10,-120 16,0 Z" fill="#A86E37"/><g transform="translate(0,-265)"><g class="sway">${fr}<circle r="10" fill="#8B5A2B"/></g></g></g>`; };
+  $('#palms').innerHTML = palm(860,840,1) + palm(1880,860,1.1) + palm(1760,800,.75) + palm(1300,830,.6);
+  const nav=$('#nav'); addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>60));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  const base=[42,31,58,450]; setInterval(()=>{ ['#lc1','#lc2','#lc3','#lc4'].forEach((id,i)=>{ const d=i===3?Math.round((Math.random()-.5)*12):Math.round((Math.random()-.5)*3); $(id).textContent=base[i]+d; }); },2200);
+})();
+
+/* ============ ROUTER ============ */
+const FARMER_TABS=[['dashboard','Dashboard'],['farms','Farms'],['areas','Growing areas'],['monitoring','Monitoring']];
+const ADMIN_TABS=[['admin','Dashboard'],['devices','Devices'],['users','Users']];
+async function route(){
+  clearInterval(refreshTimer);
+  const r=(location.hash||'#home').slice(1);
+  if(r==='home'||r==='problem'||r==='how'||r==='sensors'||r==='roles'){ show('home'); if(r!=='home') setTimeout(()=>document.getElementById(r)?.scrollIntoView(),30); else scrollTo(0,0); return; }
+  if(!sb){ show('auth'); $('#authCard').innerHTML='<div class="banner b-err">Could not load the Supabase library. Check your internet connection and refresh.</div>'; return; }
+  if(r==='login'||r==='register'){ if(me){ location.hash = me.role==='administrator'?'#admin':'#dashboard'; return; } show('auth'); return r==='login'?renderLogin():renderRegister(); }
+  if(!me){ location.hash='#login'; return; }
+  show('app'); scrollTo(0,0);
+  const tabs = me.role==='administrator'?ADMIN_TABS:FARMER_TABS;
+  if(!tabs.some(t=>t[0]===r)){ location.hash='#'+tabs[0][0]; return; }
+  $('#tabs').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${k===r?'on':''}">${l}</a>`).join('');
+  $('#whoName').textContent=me.name; $('#whoRole').textContent=me.role==='administrator'?'Administrator':'Farmer';
+  $('#page').innerHTML='<div class="empty">Loading…</div>';
+  try{ await PAGES[r](); }catch(e){ console.error(e); $('#page').innerHTML=`<div class="banner b-err">Something went wrong: ${esc(e.message||e)}</div>`; }
+}
+function show(v){ ['home','auth','app'].forEach(k=>$('#v-'+k).classList.toggle('hidden',k!==v)); }
+addEventListener('hashchange',route);
+
+/* ============ AUTH ============ */
+async function loadMe(session){
+  if(!session){ me=null; return; }
+  const u=session.user;
+  const [{data:isAdmin},{data:prof}] = await Promise.all([ sb.rpc('is_admin'), sb.from('profiles').select('name,role').eq('id',u.id).maybeSingle() ]);
+  me={ id:u.id, email:u.email, name:prof?.name || u.user_metadata?.name || u.email.split('@')[0], role: isAdmin ? 'administrator' : (prof?.role||'farmer') };
+}
+function renderLogin(msg){
+  $('#authCard').innerHTML=`<h1>Welcome back</h1><p class="s">Log in to open your dashboard.</p>${msg||''}<div id="lerr"></div>
+  <form id="lf"><div class="f"><label>Email</label><input id="le" type="email" placeholder="you@example.com" required></div>
+  <div class="f"><label>Password</label><input id="lp" type="password" placeholder="Your password" required></div>
+  <button class="btn btn-green submit" id="lb">Log in</button></form>
+  <div class="alt">New to Smart Farm? <a href="#register">Create a farmer account</a></div>`;
+  $('#lf').onsubmit=async e=>{ e.preventDefault(); const b=$('#lb'); b.innerHTML='<span class="spin"></span>';
+    const {data,error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
+    if(error){ b.textContent='Log in'; $('#lerr').innerHTML=`<div class="banner b-err">${/confirm/i.test(error.message)?'Please confirm your email first, then log in.':'Invalid email or password.'}</div>`; return; }
+    await loadMe(data.session); location.hash = me.role==='administrator'?'#admin':'#dashboard'; };
+}
+function renderRegister(){
+  $('#authCard').innerHTML=`<h1>Create your account</h1><p class="s">Register as a farmer to manage your farms and view monitoring data.</p><div id="rerr"></div>
+  <form id="rf" novalidate><div class="fgrid">
+   <div><label>Full name *</label><input id="rn" placeholder="e.g. Mariam Al Ali"><div class="err" id="e-rn"></div></div>
+   <div><label>Phone number *</label><input id="rph" placeholder="+971 5X XXX XXXX"><div class="err" id="e-rph"></div></div>
+   <div style="grid-column:1/-1"><label>Email *</label><input id="re" type="email" placeholder="you@example.com"><div class="err" id="e-re"></div></div>
+   <div><label>Password *</label><input id="rp" type="password" placeholder="At least 8 characters"><div class="err" id="e-rp"></div></div>
+   <div><label>Confirm password *</label><input id="rp2" type="password" placeholder="Repeat password"><div class="err" id="e-rp2"></div></div>
+  </div><button class="btn btn-green submit" id="rb" style="margin-top:20px">Create account</button></form>
+  <div class="alt">Already registered? <a href="#login">Log in</a></div>
+  <p style="font-size:12.5px;color:var(--mut);margin-top:14px;text-align:center">New accounts receive the Farmer role. Staff accounts are provided by the company.</p>`;
+  $('#rf').onsubmit=async e=>{ e.preventDefault();
+    const v={rn:$('#rn').value.trim(),rph:$('#rph').value.trim(),re:$('#re').value.trim(),rp:$('#rp').value,rp2:$('#rp2').value};
+    const er={}; if(!v.rn)er.rn='Name is required'; if(!/^\+?[0-9 ]{8,}$/.test(v.rph))er.rph='Enter a valid phone number';
+    if(!/^\S+@\S+\.\S+$/.test(v.re))er.re='Enter a valid email'; if(v.rp.length<8)er.rp='Password must be at least 8 characters'; if(v.rp!==v.rp2)er.rp2='Passwords do not match';
+    ['rn','rph','re','rp','rp2'].forEach(k=>{ $('#e-'+k).textContent=er[k]||''; $('#'+k).classList.toggle('bad',!!er[k]); });
+    if(Object.keys(er).length){ $('#rerr').innerHTML='<div class="banner b-err">Account not created. Please correct the highlighted fields.</div>'; return; }
+    const b=$('#rb'); b.innerHTML='<span class="spin"></span>';
+    const {data,error}=await sb.auth.signUp({email:v.re,password:v.rp,options:{data:{name:v.rn,phone:v.rph}}});
+    b.textContent='Create account';
+    if(error){ const dup=/already|registered|exists/i.test(error.message); $('#rerr').innerHTML=`<div class="banner b-err">${dup?'Account not created. This email is already registered.':esc(error.message)}</div>`; if(dup){ $('#e-re').textContent='This email is already registered'; $('#re').classList.add('bad'); } return; }
+    if(data.user && data.user.identities && data.user.identities.length===0){ $('#rerr').innerHTML='<div class="banner b-err">Account not created. This email is already registered.</div>'; return; }
+    if(data.session){ await loadMe(data.session); toast('Account created – welcome to Smart Farm!'); location.hash='#dashboard'; }
+    else { location.hash='#login'; setTimeout(()=>renderLogin('<div class="banner b-ok">Account created. Check your email to confirm it, then log in.</div>'),0); }
+  };
+}
+$('#logoutBtn').onclick=async()=>{ await sb.auth.signOut(); me=null; location.hash='#home'; };
+
+/* ============ DATA HELPERS ============ */
+async function q(p){ const {data,error}=await p; if(error) throw error; return data; }
+async function myFarms(){ return q(sb.from('farms').select('*').order('created_at')); }
+async function areasOf(farmIds){ if(!farmIds.length) return []; return q(sb.from('growing_areas').select('*').in('farm_id',farmIds).order('created_at')); }
+function latestPerType(rows){ const m={}; rows.forEach(r=>{ if(!m[r.measurement_type]||new Date(r.recorded_at)>new Date(m[r.measurement_type].recorded_at)) m[r.measurement_type]=r; }); return m; }
+
+/* ============ FARMER PAGES ============ */
+const PAGES={};
+PAGES.dashboard=async()=>{
+  const farms=await myFarms(); const areas=await areasOf(farms.map(f=>f.id));
+  const devices=areas.length?await q(sb.from('devices').select('device_id,area_id').in('area_id',areas.map(a=>a.id))):[];
+  const lr=areas.length?await q(sb.from('latest_readings').select('area_id,is_current').in('area_id',areas.map(a=>a.id))):[];
+  const status=f=>{ const ids=areas.filter(a=>a.farm_id===f.id).map(a=>a.id); const r=lr.filter(x=>ids.includes(x.area_id)); if(!r.length) return '<span class="tag t-n">No data yet</span>'; return r.some(x=>x.is_current)?'<span class="tag t-g">Current</span>':'<span class="tag t-y">No recent data</span>'; };
+  $('#page').innerHTML=`<h1>Welcome, ${esc(me.name.split(' ')[0])}</h1><p class="s">Overview of your farms and growing areas.</p>
+  <div class="stats"><div class="card stat"><div class="n">${farms.length}</div><div class="l">Farms</div></div><div class="card stat"><div class="n">${areas.length}</div><div class="l">Growing areas</div></div><div class="card stat"><div class="n">${devices.length}</div><div class="l">Registered devices</div></div></div>
+  <div class="card"><div class="ptitle">My farms</div>${farms.length?`<table><tr><th>Farm</th><th>Location</th><th>Type</th><th>Growing areas</th><th>Latest data</th><th></th></tr>
+  ${farms.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.location)}</td><td>${esc(f.farm_type)}</td><td>${areas.filter(a=>a.farm_id===f.id).length}</td><td>${status(f)}</td><td><a href="#monitoring" style="color:var(--g6);font-weight:700" onclick="sessionStorage.farm='${f.id}'">View ›</a></td></tr>`).join('')}</table>`
+  :`<div class="empty">You have no farms yet.<br><br><a class="btn btn-green" href="#farms">+ Register your first farm</a></div>`}</div>`;
+};
+PAGES.farms=async()=>{
+  const farms=await myFarms();
+  $('#page').innerHTML=`<h1>Farms</h1><p class="s">Register a farm – it is saved under your account.</p>
+  <div class="two"><div class="card"><div class="ptitle">Register a farm</div><div id="fmsg"></div>
+   <form id="ff"><div class="f"><label>Farm name *</label><input id="fn" placeholder="e.g. Al Noor Farm" required></div>
+   <div class="f"><label>Location *</label><input id="fl" placeholder="e.g. Al Ain, Abu Dhabi" required></div>
+   <div class="f"><label>Farm type *</label><select id="ft"><option>Greenhouse</option><option>Open field</option><option>Palm farm</option><option>Mixed</option></select></div>
+   <div class="f"><label>Description (optional)</label><textarea id="fd" rows="3" placeholder="Short description"></textarea></div>
+   <button class="btn btn-green submit">Save farm</button></form></div>
+  <div class="card"><div class="ptitle">My farms</div>${farms.length?`<table><tr><th>Farm</th><th>Location</th><th>Type</th><th>Description</th></tr>${farms.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.location)}</td><td>${esc(f.farm_type)}</td><td>${esc(f.description||'—')}</td></tr>`).join('')}</table>`:'<div class="empty">No farms yet.</div>'}</div></div>`;
+  $('#ff').onsubmit=async e=>{ e.preventDefault();
+    const {error}=await sb.from('farms').insert({name:$('#fn').value.trim(),location:$('#fl').value.trim(),farm_type:$('#ft').value,description:$('#fd').value.trim()||null});
+    if(error){ $('#fmsg').innerHTML=`<div class="banner b-err">${esc(error.message)}</div>`; return; }
+    toast('Farm saved. Add at least one growing area to complete the setup.'); PAGES.farms(); };
+};
+PAGES.areas=async()=>{
+  const farms=await myFarms(); const areas=await areasOf(farms.map(f=>f.id));
+  const devices=areas.length?await q(sb.from('devices').select('device_id,area_id').in('area_id',areas.map(a=>a.id))):[];
+  const fname=id=>farms.find(f=>f.id===id)?.name||'';
+  $('#page').innerHTML=`<h1>Growing areas</h1><p class="s">Add and review growing areas for your farms.</p>
+  ${!farms.length?'<div class="banner b-warn">Register a farm first, then add its growing areas. <a href="#farms" style="font-weight:700">Go to Farms ›</a></div>':''}
+  <div class="two"><div class="card"><div class="ptitle">Add growing area</div><div id="amsg"></div>
+   <form id="af"><div class="f"><label>Farm *</label><select id="af1">${farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
+   <div class="f"><label>Area name *</label><input id="an" placeholder="e.g. Greenhouse B" required></div>
+   <div class="fgrid"><div class="f"><label>Crop type *</label><input id="ac" placeholder="e.g. Cucumber" required></div><div class="f"><label>Size (m²) *</label><input id="as" type="number" min="1" step="0.01" placeholder="250" required></div></div>
+   <button class="btn btn-green submit" ${farms.length?'':'disabled style="opacity:.5"'}>Save growing area</button>
+   <p style="font-size:12.5px;color:var(--mut);margin-top:12px">Only your own farms appear in the list.</p></form></div>
+  <div class="card"><div class="ptitle">My growing areas</div>${areas.length?`<table><tr><th>Area</th><th>Farm</th><th>Crop</th><th>Size (m²)</th><th>Devices</th></tr>${areas.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(fname(a.farm_id))}</td><td>${esc(a.crop_type)}</td><td>${Number(a.size_m2).toLocaleString()}</td><td>${devices.filter(d=>d.area_id===a.id).length}</td></tr>`).join('')}</table>`:'<div class="empty">No growing areas yet.</div>'}</div></div>`;
+  $('#af').onsubmit=async e=>{ e.preventDefault();
+    const {error}=await sb.from('growing_areas').insert({farm_id:$('#af1').value,name:$('#an').value.trim(),crop_type:$('#ac').value.trim(),size_m2:Number($('#as').value)});
+    if(error){ $('#amsg').innerHTML=`<div class="banner b-err">${error.code==='23505'?'This farm already has an area with that name.':esc(error.message)}</div>`; return; }
+    toast('Growing area saved.'); PAGES.areas(); };
+};
+PAGES.monitoring=async()=>{
+  const farms=await myFarms(); const areas=await areasOf(farms.map(f=>f.id));
+  if(!areas.length){ $('#page').innerHTML=`<h1>Monitoring dashboard</h1><p class="s">Latest readings for the selected growing area.</p><div class="banner b-warn">You need a farm and a growing area with a registered device before readings can appear.</div>`; return; }
+  let farmId=sessionStorage.farm && farms.some(f=>f.id===sessionStorage.farm)?sessionStorage.farm:areas[0].farm_id;
+  let areaId=sessionStorage.area && areas.some(a=>a.id===sessionStorage.area&&a.farm_id===farmId)?sessionStorage.area:(areas.find(a=>a.farm_id===farmId)||areas[0]).id;
+  $('#page').innerHTML=`<h1>Monitoring dashboard</h1><p class="s">Latest readings for the selected growing area. Refreshes every 30 seconds.</p>
+  <div class="row"><div class="f"><label>Farm</label><select id="mf">${farms.map(f=>`<option value="${f.id}" ${f.id===farmId?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>
+  <div class="f"><label>Growing area</label><select id="ma"></select></div></div><div id="mout"></div>`;
+  const fillAreas=()=>{ const list=areas.filter(a=>a.farm_id===farmId); if(!list.some(a=>a.id===areaId)) areaId=list[0]?.id; $('#ma').innerHTML=list.map(a=>`<option value="${a.id}" ${a.id===areaId?'selected':''}>${esc(a.name)}</option>`).join('')||'<option>No areas</option>'; };
+  const load=async()=>{
+    sessionStorage.farm=farmId; sessionStorage.area=areaId||'';
+    if(!areaId){ $('#mout').innerHTML='<div class="banner b-warn">This farm has no growing areas yet.</div>'; return; }
+    const rows=await q(sb.from('latest_readings').select('*').eq('area_id',areaId));
+    const m=latestPerType(rows); const any=Object.values(m); const area=areas.find(a=>a.id===areaId);
+    const fresh=any.length && any.every(r=>Date.now()-new Date(r.recorded_at) <= FRESH_MIN*60000) && TYPES.every(([t])=>m[t]);
+    const newest=any.sort((a,b)=>new Date(b.recorded_at)-new Date(a.recorded_at))[0];
+    let banner;
+    if(!any.length) banner=`<div class="banner b-warn"><b>No recent data.</b> No readings have been received for ${esc(area.name)} yet.</div>`;
+    else if(fresh) banner=`<div class="banner b-info">${newest.is_sample?'Sample data – readings are illustrative values for Capstone I. ':''}Status: <b>Current</b> (updated ${ago(newest.recorded_at)}).</div>`;
+    else banner=`<div class="banner b-warn"><b>No recent data.</b> The last reading for ${esc(area.name)} was received on ${fmtTime(newest.recorded_at)} – older than the ${FRESH_MIN}-minute freshness limit. Values below are not current.</div>`;
+    const cards=TYPES.map(([t,u])=>{ const r=m[t]; const ok=r && Date.now()-new Date(r.recorded_at)<=FRESH_MIN*60000;
+      return ok?`<div class="card rd"><div class="t">${t}</div><div class="v">${Number(r.value).toLocaleString()} <small>${esc(r.unit)}</small></div><div class="ts">${fmtTime(r.recorded_at)}</div></div>`
+               :`<div class="card rd na"><div class="t">${t}</div><div class="v">—</div><div class="ts">${r?`Last value: ${Number(r.value).toLocaleString()} ${esc(r.unit)} · ${fmtTime(r.recorded_at)}`:'No reading received'}</div></div>`; }).join('');
+    $('#mout').innerHTML=banner+`<div class="readings">${cards}</div>`;
+  };
+  fillAreas(); await load();
+  $('#mf').onchange=()=>{ farmId=$('#mf').value; fillAreas(); load(); };
+  $('#ma').onchange=()=>{ areaId=$('#ma').value; load(); };
+  refreshTimer=setInterval(load,30000);
+};
+
+/* ============ ADMIN PAGES ============ */
+async function adminData(){
+  const [devices,farms,areas,profiles]=await Promise.all([ q(sb.from('devices').select('*').order('created_at')), q(sb.from('farms').select('id,name,owner_id')), q(sb.from('growing_areas').select('id,name,farm_id')), q(sb.from('profiles').select('id,name,email,role,phone_number,created_at').order('created_at')) ]);
+  return {devices,farms,areas,profiles};
+}
+PAGES.admin=async()=>{
+  const {devices,farms,areas,profiles}=await adminData();
+  const lr=devices.length?await q(sb.from('latest_readings').select('device_id,recorded_at')):[];
+  const last=id=>{ const r=lr.filter(x=>x.device_id===id).sort((a,b)=>new Date(b.recorded_at)-new Date(a.recorded_at))[0]; if(!r) return '<span class="tag t-n">No readings</span>'; return Date.now()-new Date(r.recorded_at)<=FRESH_MIN*60000?`<span class="tag t-g">Current · ${ago(r.recorded_at)}</span>`:`<span class="tag t-y">Stale · ${ago(r.recorded_at)}</span>`; };
+  const an=id=>areas.find(a=>a.id===id); const fn=id=>farms.find(f=>f.id===id)?.name||'—';
+  $('#page').innerHTML=`<h1>Administrator dashboard</h1><p class="s">Registered devices and their linked growing areas.</p>
+  <div class="stats"><div class="card stat"><div class="n">${devices.length}</div><div class="l">Registered devices</div></div><div class="card stat"><div class="n">${profiles.filter(p=>p.role==='farmer').length}</div><div class="l">Farmer accounts</div></div><div class="card stat"><div class="n">${areas.length}</div><div class="l">Growing areas</div></div></div>
+  <div class="card"><div style="display:flex;align-items:center;margin-bottom:12px"><div class="ptitle" style="margin:0">Devices</div><a class="btn btn-green" href="#devices" style="margin-left:auto;padding:8px 16px;font-size:13.5px">+ Register device</a></div>
+  ${devices.length?`<table><tr><th>Device ID</th><th>Type</th><th>Farm</th><th>Growing area</th><th>Latest data</th><th>Simulate</th></tr>${devices.map(d=>{const a=an(d.area_id);return `<tr><td><b>${esc(d.device_id)}</b></td><td>${esc(d.device_type)}</td><td>${a?esc(fn(a.farm_id)):'—'}</td><td>${a?esc(a.name):'<span class="tag t-y">Unassigned</span>'}</td><td>${last(d.device_id)}</td><td style="white-space:nowrap"><button class="mini" data-s="${esc(d.device_id)}">Send sample readings</button> <button class="mini" style="background:#FFF4D6;color:#6B4E00" data-o="${esc(d.device_id)}">Old readings</button></td></tr>`}).join('')}</table>`:'<div class="empty">No devices registered yet.</div>'}
+  <p style="font-size:12.5px;color:var(--mut);margin-top:12px">“Send sample readings” simulates the ESP32 for Capstone I. “Old readings” inserts 2-hour-old values to test the stale-data warning.</p></div>`;
+  document.querySelectorAll('[data-s],[data-o]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.s||b.dataset.o; b.disabled=true;
+    const {error}=await sb.rpc('add_sample_readings', b.dataset.s?{p_device:id}:{p_device:id,p_age:'2 hours'});
+    if(error) toast('Error: '+error.message); else { toast(b.dataset.s?`Five sample readings sent from ${id}.`:`Old readings added for ${id}.`); PAGES.admin(); } });
+};
+PAGES.devices=async()=>{
+  const {farms,areas}=await adminData();
+  $('#page').innerHTML=`<h1>Register a device</h1><p class="s">Link a device to a valid growing area. Registration does not confirm physical connectivity.</p>
+  <div class="card" style="max-width:760px"><div id="dmsg"></div><form id="df"><div class="fgrid">
+   <div class="f"><label>Device ID *</label><input id="di" placeholder="e.g. ESP32-005" required></div>
+   <div class="f"><label>Device type *</label><select id="dt"><option>ESP32 sensor node</option></select></div>
+   <div class="f"><label>Farm *</label><select id="dfm">${farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
+   <div class="f"><label>Growing area *</label><select id="da"></select></div></div>
+   <button class="btn btn-green" style="border-radius:10px" ${farms.length?'':'disabled'}>Register device</button> <a href="#admin" style="margin-left:14px;color:var(--g6);font-weight:600">Cancel</a></form></div>
+   ${farms.length?'':'<div class="banner b-warn" style="margin-top:16px;max-width:760px">No farms exist yet. A farmer must register a farm and growing area first.</div>'}`;
+  const fill=()=>{ $('#da').innerHTML=areas.filter(a=>a.farm_id===$('#dfm').value).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')||'<option value="">No areas</option>'; };
+  if(farms.length){ fill(); $('#dfm').onchange=fill; }
+  $('#df').onsubmit=async e=>{ e.preventDefault(); const id=$('#di').value.trim().toUpperCase();
+    if(!$('#da').value){ $('#dmsg').innerHTML='<div class="banner b-err">Select a valid growing area.</div>'; return; }
+    const {error}=await sb.from('devices').insert({device_id:id,device_type:$('#dt').value,area_id:$('#da').value});
+    if(error){ $('#dmsg').innerHTML=`<div class="banner b-err">${error.code==='23505'?`Device ID "${esc(id)}" is already registered. Enter a unique device ID.`:esc(error.message)}</div>`; return; }
+    $('#dmsg').innerHTML=`<div class="banner b-ok">Device "${esc(id)}" registered to ${esc($('#da').selectedOptions[0].text)}.</div>`; $('#di').value=''; };
+};
+PAGES.users=async()=>{
+  const {profiles}=await adminData();
+  $('#page').innerHTML=`<h1>Users</h1><p class="s">Registered accounts and their roles.</p><div class="card">${profiles.length?`<table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr>${profiles.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email)}</td><td>${esc(p.phone_number||'—')}</td><td><span class="tag ${p.role==='farmer'?'t-g':'t-n'}">${esc(p.role)}</span></td><td>${fmtTime(p.created_at)}</td></tr>`).join('')}</table>`:'<div class="empty">No profiles yet.</div>'}</div>`;
+};
+
+/* ============ START ============ */
+(async()=>{
+  if(sb){ const {data}=await sb.auth.getSession(); await loadMe(data.session);
+    sb.auth.onAuthStateChange(async(ev,s)=>{ if(ev==='SIGNED_OUT'){ me=null; } }); }
+  route();
+})();
+</script>
+</body>
+</html>
